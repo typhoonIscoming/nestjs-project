@@ -18,6 +18,12 @@ export class UsersController {
 		return this.usersService.me(this.auth(auth));
 	}
 
+	@Get('db-user')
+	dbUser() {
+		// this.auth(auth);
+		return this.usersService.listSwapUsers();
+	}
+
 	@Put('profile')
 	updateProfile(
 		@Headers('authorization') auth: string | undefined,

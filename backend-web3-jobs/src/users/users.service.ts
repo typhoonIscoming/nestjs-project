@@ -1,14 +1,31 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+	BadRequestException,
+	Inject,
+	Injectable,
+	Optional,
+	ServiceUnavailableException,
+} from '@nestjs/common';
+import { DataSource } from 'typeorm';
 import { User } from '../types';
 import { AppDataService } from '../common/app-data.service';
 type Body = Record<string, any>;
 
 @Injectable()
 export class UsersService {
-	constructor(@Inject(AppDataService) private readonly data: AppDataService) {}
+	constructor(
+		@Inject(AppDataService) private readonly data: AppDataService,
+		@Optional() private readonly dataSource?: DataSource
+	) {}
 
 	me(user: User) {
 		return this.data.publicUser(user);
+	}
+
+	async listSwapUsers() {
+		if (!this.dataSource) {
+			throw new ServiceUnavailableException('数据库连接未初始化');
+		}
+		return this.dataSource.query('SELECT `name`, `age` FROM `swap`.`user`');
 	}
 
 	listFavorites(user: User) {
