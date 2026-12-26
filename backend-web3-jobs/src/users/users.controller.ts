@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Inject, Post, Put } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Inject, Post, Put, Query } from '@nestjs/common';
 import { AuthService } from '../auth/auth.service';
 import { UsersService } from './users.service';
 
@@ -16,6 +16,14 @@ export class UsersController {
 	@Get('profile')
 	profile(@Headers('authorization') auth: string | undefined) {
 		return this.usersService.me(this.auth(auth));
+	}
+
+	@Get('add-user')
+	addUser(@Query() body: Record<string, any>) {
+		const name = String(body.name ?? '').trim();
+		const age = Number(body.age);
+		const password = String(body.password ?? '').trim();
+		return this.usersService.addUser({ name, age, password });
 	}
 
 	@Get('db-user')
