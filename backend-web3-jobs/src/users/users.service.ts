@@ -1,5 +1,6 @@
 import {
 	BadRequestException,
+	ConflictException,
 	Inject,
 	Injectable,
 	Optional,
@@ -38,7 +39,7 @@ export class UsersService {
 		const name = String(body.name ?? '').trim();
 		const age = Number(body.age);
 		const password = typeof body.password === 'string' ? body.password : '';
-		const idCard = String(body.idCard ?? '').trim();
+		const idCard = String(body.idCard ?? body.idcard ?? '').trim();
 
 		if (!name) {
 			throw new BadRequestException('name 不能为空');
@@ -48,6 +49,17 @@ export class UsersService {
 		}
 		if (!password) {
 			throw new BadRequestException('password 不能为空');
+		}
+		if (!idCard) {
+			throw new BadRequestException('idCard 不能为空');
+		}
+
+		const existed = await this.dataSource.query(
+			'SELECT `id` FROM `swap`.`user` WHERE `name` = ? AND `id_card` = ? LIMIT 1',
+			[name, idCard]
+		);
+		if (Array.isArray(existed) && existed.length > 0) {
+			throw new ConflictException('已经存在用户');
 		}
 
 		const salt = randomBytes(16).toString('hex');

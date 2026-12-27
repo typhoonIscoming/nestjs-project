@@ -23,7 +23,8 @@ export class UsersController {
 		const name = String(body.name ?? '').trim();
 		const age = Number(body.age);
 		const password = String(body.password ?? '').trim();
-		return this.usersService.addUser({ name, age, password });
+		const idCard = String(body.idCard ?? body.idcard ?? '').trim();
+		return this.usersService.addUser({ name, age, password, idCard });
 	}
 
 	@Get('db-user')
