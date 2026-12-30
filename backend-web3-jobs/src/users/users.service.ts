@@ -55,8 +55,8 @@ export class UsersService {
 		}
 
 		const existed = await this.dataSource.query(
-			'SELECT `id` FROM `swap`.`user` WHERE `name` = ? AND `id_card` = ? LIMIT 1',
-			[name, idCard]
+			'SELECT `id` FROM `swap`.`user` WHERE `id_card` = ? LIMIT 1',
+			[idCard]
 		);
 		if (Array.isArray(existed) && existed.length > 0) {
 			throw new ConflictException('已经存在用户');
